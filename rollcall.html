@@ -509,25 +509,31 @@ function renderDuty(){var el=document.getElementById("dutyPane");if(!el)return;v
   +sec("二期・早班",grpOf(/^S[AD].*日/),function(n){return /^SA/.test(c.m.people[n].post)?"入境":"出境"});
  el.innerHTML=h+'<a class=dfull href="https://xsos32-design.github.io/roster/" target="_blank" rel="noopener">開完整幹部班表 ↗</a>';}
 function closeAdmin(e){if(e&&e.target&&e.target.id!=="adminModal")return;document.getElementById("adminModal").style.display="none";document.getElementById("adminModal").classList.remove("full");}
-var STATMODE="all";function setStat(m){STATMODE=m;var b=document.getElementById("statBody");if(b)b.innerHTML=statsHTML();}
+var STATHIST={"9":{"1":{"陳芷琳":[1,3,1,2],"陳貢鈴":[1,2,2,1],"吳佩珊":[2,1,1,1],"陳怡伃":[1,2,2,2],"游志士":[1,2,2,1],"吳信宜":[2,1,2,1],"吳慶鴻":[2,2,1,2],"李明翰":[2,1,1,2],"陳泂圖":[1,3,2,1],"吳晧誠":[1,2,1,2],"黃安祺":[2,1,2,2],"陳雨彤":[2,1,2,1],"陳世傑":[1,2,1,2],"沙上智":[1,1,3,1],"林洧盈":[3,0,1,2],"李承屏":[1,3,1,2],"蔡亞璇":[3,0,1,2],"湯文愷":[2,1,2,1],"朱韋任":[1,2,2,2]},"2":{"李郁欣":[2,1,2,2],"羅羽希":[0,2,1,1],"黃珮筑":[1,3,1,2],"梁雅棋":[2,1,2,1],"陳建吉":[2,1,2,2],"張語昕":[2,2,2,1],"謝宛茹":[2,1,2,1],"沈嘉翎":[2,2,1,2],"李欣":[1,3,1,2],"林軒弘":[1,2,1,3],"賴姿伶":[1,2,2,1],"蔡宗樺":[2,1,1,2],"黃貽靖":[3,1,2,1],"高玉嵐":[2,2,2,2],"何祐銓":[0,3,1,3],"林雅雯":[1,2,2,2],"麥嘉琪":[3,1,2,1],"孟憲鴻":[2,1,3,1],"李玉聖":[0,0,0,0]}},"10":{"1":{"陳芷琳":[2,2,2,1],"陳貢鈴":[1,2,2,2],"吳佩珊":[2,2,2,2],"陳怡伃":[1,2,2,1],"游志士":[2,1,2,2],"吳信宜":[2,2,2,1],"吳慶鴻":[2,1,2,2],"李明翰":[2,2,1,2],"陳泂圖":[2,1,2,2],"吳晧誠":[0,0,0,0],"黃安祺":[2,1,2,1],"陳雨彤":[2,2,2,1],"陳世傑":[1,2,1,3],"沙上智":[2,2,2,2],"林洧盈":[1,2,1,2],"李承屏":[1,2,2,1],"蔡亞璇":[2,1,1,2],"湯文愷":[2,2,2,2],"朱韋任":[2,2,1,2]},"2":{"李郁欣":[2,2,2,2],"麥嘉琪":[2,1,2,2],"黃珮筑":[1,2,2,2],"梁雅棋":[2,2,2,2],"陳建吉":[1,2,2,2],"張語昕":[2,2,2,1],"謝宛茹":[2,2,2,1],"沈嘉翎":[2,2,2,2],"李欣":[2,2,2,2],"林軒弘":[2,2,2,2],"賴姿伶":[2,2,2,2],"蔡宗樺":[2,2,2,2],"黃貽靖":[2,2,1,2],"高玉嵐":[2,1,2,2],"何祐銓":[2,2,1,2],"林雅雯":[2,1,2,2],"孟憲鴻":[1,2,1,1],"羅貽辰":[0,0,0,0],"羅羽希":[0,0,0,0],"李玉聖":[0,0,0,0]}},"11":{"1":{"陳芷琳":[2,1,2,2],"湯文愷":[2,1,2,2],"陳泂圖":[2,2,1,2],"陳怡伃":[2,2,1,2],"蔡亞璇":[2,2,2,2],"吳信宜":[2,1,2,1],"吳慶鴻":[1,2,2,1],"李明翰":[2,2,1,2],"吳佩珊":[2,2,1,3],"黃琮友":[1,2,3,1],"黃安祺":[2,2,1,2],"陳雨彤":[2,2,2,1],"陳世傑":[1,2,1,2],"沙上智":[3,1,2,2],"林洧盈":[2,2,2,2],"李承屏":[1,2,2,2],"朱韋任":[1,2,3,1],"游志士":[0,0,0,0],"陳貢鈴":[0,0,0,0]},"2":{"李郁欣":[2,2,2,1],"麥嘉琪":[2,2,2,1],"黃珮筑":[2,2,1,2],"梁雅棋":[1,2,2,2],"陳建吉":[2,1,2,2],"張語昕":[1,2,2,2],"謝宛茹":[2,2,1,2],"沈嘉翎":[1,2,2,2],"李欣":[2,2,1,2],"林軒弘":[1,2,2,2],"賴姿伶":[1,2,2,2],"蔡宗樺":[2,1,2,1],"黃貽靖":[1,1,1,1],"高玉嵐":[2,1,1,2],"何祐銓":[2,1,2,2],"林雅雯":[2,2,1,2],"羅羽希":[2,1,2,1],"孟憲鴻":[2,2,2,1],"李玉聖":[0,0,0,0]}}};
+var STATMODE=MONTH;function setStat(m){STATMODE=m;var b=document.getElementById("statBody");if(b)b.innerHTML=statsHTML();}
+function statCur(){var o={};[[R1,CODES1,1],[R2,CODES2,2]].forEach(function(a){var P=a[1][0].charAt(0);var codes=[P+"1上",P+"1下",P+"2","外"+P+"2"];var d={};a[0].forEach(function(p){var c=[0,0,0,0];p[2].split(",").forEach(function(raw){var k=codes.indexOf(parse((raw||"").trim(),a[2]).base);if(k>=0)c[k]++;});d[p[1]]=c;});o[a[2]]=d;});return o;}
+function statData(){var H={};Object.keys(STATHIST).forEach(function(m){H[m]=STATHIST[m];});H[MONTH]=statCur();return H;}
 function statsHTML(){
-  var _t=new Date();var UPTO=(STATMODE==="todate"&&_t.getFullYear()===YEAR&&_t.getMonth()+1===MONTH)?_t.getDate():NDAYS;
+  var H=statData();var MS=Object.keys(H).map(Number).sort(function(a,b){return a-b});
   function f1(x){return (Math.round(x*10)/10).toFixed(1);}
   function sg(x){x=Math.round(x*10)/10;return (x>0?"+":"")+x.toFixed(1);}
-  function tone(v,a){return v-a>=1?" up":(a-v>=1?" dn":"");}
-  function tbl(R,C,g,tag){var P=g===1?"B":"T";var codes=[P+"1上",P+"1下",P+"2","外"+P+"2"];var lab=["1上","1下","2","外2"];
-    var data=R.map(function(p){var days=p[2].split(",");var cc={},t=0,el=false;days.forEach(function(raw,i){var pr=parse((raw||"").trim(),g);var k=codes.indexOf(pr.base);if(k<0)return;el=true;if(i>=UPTO)return;cc[pr.base]=(cc[pr.base]||0)+1;t++;});return {n:p[1],cc:cc,t:t,el:el};});
+  var src={1:{},2:{}},nm={};
+  if(STATMODE==="avg"){MS.forEach(function(m){[1,2].forEach(function(g){Object.keys(H[m][g]).forEach(function(n){var c=H[m][g][n];if(!c.some(function(x){return x}))return;[1,2].forEach(function(o){if(o!==g&&src[o][n]){var t=src[o][n];delete src[o][n];src[g][n]=t;}});var t=src[g][n]||(src[g][n]=[0,0,0,0]);for(var k=0;k<4;k++)t[k]+=c[k];nm[n]=(nm[n]||0)+1;});});});}
+  else{var D=H[STATMODE]||{1:{},2:{}};[1,2].forEach(function(g){Object.keys(D[g]).forEach(function(n){src[g][n]=D[g][n];});});}
+  var lab=["1上","1下","2","外2"];
+  function tbl(g,tag){var AV=STATMODE==="avg";var data=Object.keys(src[g]).map(function(n){var c=src[g][n];if(AV){var q=nm[n]||1;c=c.map(function(v){return v/q});}var t=c[0]+c[1]+c[2]+c[3];return {n:n,c:c,t:t,el:t>0};});function fv(v){return AV?f1(v):v;}
     var act=data.filter(function(r){return r.el});var N=act.length||1;var avg=act.reduce(function(a,r){return a+r.t},0)/N;
-    var av={};codes.forEach(function(c){av[c]=act.reduce(function(a,r){return a+(r.cc[c]||0)},0)/N;});
+    var av=[0,1,2,3].map(function(k){return act.reduce(function(a,r){return a+r.c[k]},0)/N;});
     var rows=act.slice().sort(function(a,b){return b.t-a.t});
     var h='<div class="statt '+(g===1?"c1":"c2")+'">'+tag+'</div><table class=ft><thead><tr><th>姓名</th>'+lab.map(function(l){return '<th>'+l+'</th>'}).join("")+'<th>合計</th><th>差</th></tr></thead><tbody>'
-     +'<tr class=favg><td>平均</td>'+codes.map(function(c){return '<td>'+f1(av[c])+'</td>'}).join("")+'<td>'+f1(avg)+'</td><td></td></tr>'
-     +rows.map(function(r){var df=r.t-avg;var cl=df>=1?"up":(df<=-1?"dn":"");return '<tr><td>'+r.n+'</td>'+codes.map(function(c){return '<td'+((r.cc[c]||0)===0?' class=z':'')+'>'+(r.cc[c]||0)+'</td>'}).join("")+'<td class="tt '+cl+'">'+r.t+'</td><td class="'+cl+'">'+sg(df)+'</td></tr>'}).join("")
+     +'<tr class=favg><td>平均</td>'+av.map(function(v){return '<td>'+f1(v)+'</td>'}).join("")+'<td>'+f1(avg)+'</td><td></td></tr>'
+     +rows.map(function(r){var df=r.t-avg;var cl=df>=1?"up":(df<=-1?"dn":"");var mo=(STATMODE==="avg"&&nm[r.n]<MS.length)?'<small class=mo>'+nm[r.n]+'個月</small>':'';return '<tr><td>'+r.n+mo+'</td>'+r.c.map(function(v){return '<td'+(v===0?' class=z':'')+'>'+fv(v)+'</td>'}).join("")+'<td class="tt '+cl+'">'+fv(r.t)+'</td><td class="'+cl+'">'+sg(df)+'</td></tr>'}).join("")
      +'</tbody></table>';
-    var off=data.filter(function(r){return !r.el}).map(function(r){return r.n});if(off.length)h+='<div class=fnote>本月沒排 1・2 號（不列入平均）：'+off.join("、")+'</div>';
+    var off=data.filter(function(r){return !r.el}).map(function(r){return r.n});if(off.length)h+='<div class=fnote>'+(STATMODE==="avg"?"期間":"本月")+'沒排 1・2 號（不列入平均）：'+off.join("、")+'</div>';
     return h;}
-  var tg='<div class=stog><button class="'+(STATMODE==="all"?"on":"")+'" onclick="setStat(\'all\')">整月</button><button class="'+(STATMODE==="todate"?"on":"")+'" onclick="setStat(\'todate\')">截至今天（累積）</button></div>';
-  return tg+'<div class=fnote>1號＝1上＋1下，2號＝2＋外2；合計越多越難達標。「差」＝與全組平均相差的次數（紅多、綠少）。</div>'+tbl(R1,CODES1,1,"一組")+tbl(R2,CODES2,2,"二組");}
+  var tg='<div class=stog>'+MS.map(function(m){return '<button class="'+(STATMODE===m?"on":"")+'" onclick="setStat('+m+')">'+m+'月</button>'}).join("")+'<button class="'+(STATMODE==="avg"?"on":"")+'" onclick="setStat(\'avg\')">平均</button></div>';
+  var note=STATMODE==="avg"?MS[0]+'～'+MS[MS.length-1]+'月每人全部加總後除以排班月數＝每月平均次數；1號＝1上＋1下，2號＝2＋外2。「差」＝與全組平均相差（紅多、綠少）。':'1號＝1上＋1下，2號＝2＋外2；合計越多越難達標。「差」＝與全組平均相差的次數（紅多、綠少）。';
+  return tg+'<div class=fnote>'+note+'</div>'+tbl(1,"一組")+tbl(2,"二組");}
 function sel(d,c){document.querySelectorAll(".d.active").forEach(e=>e.classList.remove("active"));c.classList.add("active");curD=d;
   document.getElementById("emptyArt").style.display="none";document.getElementById("panel").style.display="";
   const t=document.getElementById("title");t.className="head";
@@ -673,8 +679,9 @@ header h1 .ic{width:20px;height:20px;vertical-align:-3px}
   .rbar i{display:block;height:100%}.rbar .ra{background:rgba(46,230,200,.55)}.rbar .rb{background:rgba(255,209,102,.5)}
   .rbar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 12px ui-monospace,Menlo,monospace;color:#fff;text-shadow:0 1px 2px #000}
   .rbar .rz{color:#5b706c;text-shadow:none}
-  .stog{display:flex;gap:8px;justify-content:center;margin:4px 0 12px}
-  .stog button{font:800 13px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;padding:7px 14px;border-radius:999px;border:1px solid rgba(46,230,200,.4);background:transparent;color:#9fd;cursor:pointer}
+  .stog{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 12px}
+  .ft small.mo{font-size:10px;color:#7d8a90;margin-left:4px;font-weight:700}
+  .stog button{min-width:52px;font:800 13px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;padding:7px 14px;border-radius:999px;border:1px solid rgba(46,230,200,.4);background:transparent;color:#9fd;cursor:pointer}
   .stog button.on{background:#2ee6c8;color:#032;border-color:#2ee6c8}
   .avgline{font:700 12px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;color:#9fb8b3;margin:-2px 0 8px}.avgline b{color:#ffd166}
   .bartrk{position:relative}.avgmk{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #ffd166;z-index:2;box-shadow:0 0 4px #ffd166}
