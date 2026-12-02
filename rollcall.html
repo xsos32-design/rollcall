@@ -437,7 +437,7 @@ function freezeHTML(d){function ds(x){return x.slice(5).replace("-","/").replace
 function renderCol(R,CODES,d,tm,el,gnum){const g=group(R,CODES,d,tm,gnum);let h="";
   CODES.forEach(c=>{const L=g.map[c]; if((c==="K8"||c==="L2")&&!L.length)return;
     const nm=L.length?L.map(x=>{const on=!!CK[ckKey(d,gnum,x.name)];
-      return `<span class="nm${on?' on':''}" onclick="toggle(${d},${gnum},'${x.name}')">${x.name}${x.ann?`<span class=mk>${x.ann.indexOf("跑")===0?"":ICAP}（${x.ann}）</span>`:""}${on?" ✅":""}</span>`;}).join("、"):`<span class=none>🈚️</span>`;
+      return `<span class="nm${on?' on':''}" onclick="toggle(${d},${gnum},'${x.name}')">${x.name}${x.ann?`<span class=mk>${/課|月會|視訊|基礎/.test(x.ann)?ICAP:""}（${x.ann}）</span>`:""}${on?" ✅":""}</span>`;}).join(""):`<span class=none>🈚️</span>`;
     h+=`<div class=row><span class="code ${cls(c)}">${c}</span><span class=who>${nm}</span></div>`;});
   const CORE={1:["B1上","B1下","B2","外B2","B3","B$","44","L1"],2:["T1上","T1下","T2","外T2","T3","T$","45上","45下","L1"]};const _miss=(CORE[gnum]||[]).filter(function(c){return !(g.map[c]&&g.map[c].length);});if(_miss.length)h='<div class=warn>⚠ 缺：'+_miss.join("　")+'</div>'+h;
   const _cl=classLines(d,gnum);if(_cl.length){h+='<div class=sub-h>'+ICAP+'今日上課</div>'+_cl.map(x=>'<div class=clsl><b>'+x.t+'</b>'+'<span class=clsp>'+(x.p?'📍'+x.p:'地點未填')+'</span>'+(x.h?'<span class=clsp>'+x.h+'</span>':'')+'<span class=clsn>'+x.n+'</span></div>').join('');}
@@ -658,7 +658,9 @@ header h1 .ic{width:20px;height:20px;vertical-align:-3px}
 .row{font-size:15px!important;line-height:1.45!important;padding:7px 1px!important;gap:9px!important;align-items:center!important}
 .code{font-size:13.5px!important;min-width:52px!important;padding:4px 6px!important}
 .nm{padding:1px 2px!important}
-.nm .mk{font-size:11.5px}
+.nm .mk{font-size:11.5px;display:inline-block;white-space:nowrap}
+.who{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.who .nm{display:inline-block}
 .none{font-size:0!important}
 .none::after{content:"空缺";font-size:12px;font-weight:800;color:#ff7b96;border:1px dashed rgba(255,45,110,.6);border-radius:6px;padding:1px 7px;letter-spacing:.1em}
 .warn{font-size:13px!important;padding:7px 9px!important}
