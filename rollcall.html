@@ -449,7 +449,8 @@ function renderCol(R,CODES,d,tm,el,gnum){const g=group(R,CODES,d,tm,gnum);let h=
 
 const datesEl=document.getElementById("dates");
 const _t=new Date();const TODAY=(_t.getFullYear()===YEAR&&_t.getMonth()+1===MONTH)?_t.getDate():null;
-WD.forEach(w=>{const e=document.createElement("div");e.className="wk"+(w==="六"?" sat":w==="日"?" sun":"");e.textContent=w;datesEl.appendChild(e);});
+["日","一","二","三","四","五","六"].forEach(w=>{const e=document.createElement("div");e.className="wk"+(w==="六"?" sat":w==="日"?" sun":"");e.textContent=w;datesEl.appendChild(e);});
+for(let i=0,o="日一二三四五六".indexOf(WD[0]);i<o;i++){const e=document.createElement("div");e.className="dblank";e.style.visibility="hidden";datesEl.appendChild(e);}
 for(let d=1;d<=NDAYS;d++){const c=document.createElement("div");const w=wd(d);
   c.className="d"+(w==="六"?" sat":w==="日"?" sun":"")+(HOLIDAYS[d]?" hd":"")+(d===TODAY?" today":"");
   c.innerHTML=`<span class=num>${d}</span><span class=wd>${w}</span>${d===TODAY?`<span class=today-t>今天</span>`:""}${HOLIDAYS[d]?`<span class=hol>${HOLIDAYS[d]}</span>`:""}`;
