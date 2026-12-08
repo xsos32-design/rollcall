@@ -241,7 +241,7 @@
     <div class="sub">115年12月 · 2140 / 2153</div>
   </header>
   <style>#mnav{display:flex;justify-content:center;margin:0 0 10px}#mnav a{font:800 13.5px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;color:#ffd166;border:1px solid rgba(255,209,102,.5);border-radius:999px;padding:6px 14px;text-decoration:none;background:rgba(255,209,102,.08)}</style><div id="mnav"><a href="rollcall_202611.html">← 看 11 月班表</a></div><div class="dates" id="dates"></div>
-  <div style="text-align:center;margin-bottom:12px"><button id="swapBtn" onclick="openSwap()">換班配對</button><button id="admBtn" onclick="openAdmin()" aria-label="設定">⚙️</button></div>
+  <div style="text-align:center;margin-bottom:12px"><button id="zjBtn" onclick="openZJ()">組假表</button><button id="swapBtn" onclick="openSwap()">換班配對</button><button id="admBtn" onclick="openAdmin()" aria-label="設定">⚙️</button></div>
   <div class="head" id="title"></div>
   <div id="emptyArt">
     <img src="art.png" alt="夜航主視覺" style="width:100%;max-width:342px;border-radius:16px;border:1px solid rgba(46,230,200,.3);box-shadow:0 0 26px rgba(46,230,200,.18);display:block;margin:0 auto">
@@ -269,6 +269,10 @@
       <div id="dutyPane"></div>
       <div id="statBody" style="display:none"></div>
     </div></div></div>
+  <div id="zjModal" class="modal" onclick="if(event.target.id==='zjModal')closeZJ()"><div class="mbox zjbox" onclick="event.stopPropagation()">
+    <div class="admtop"><span class="admttl">組假表</span><button class="admx" onclick="closeZJ()" aria-label="關閉">✕</button></div>
+    <div id="zjBody"></div>
+  </div></div>
   <div id="cornlogo">韋</div>
   <div id="swapModal" class="modal" onclick="if(event.target.id==='swapModal')this.style.display='none'"><div class="mbox" onclick="event.stopPropagation()">
     <div class="statt" style="color:#ffd166">換班配對（同一天直接換）</div>
@@ -282,6 +286,33 @@
     <div id="swapRes" style="margin-top:10px"></div>
     <button class="mclose" onclick="document.getElementById('swapModal').style.display='none'">關閉</button>
   </div></div>
+  <style>
+#zjBtn{background:#07100f;border:1px solid rgba(120,190,255,.45);color:#9fd0ff;border-radius:999px;padding:10px 22px;font:700 15px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;cursor:pointer;white-space:nowrap;margin-right:8px}
+#zjModal{padding:0;align-items:stretch}
+#zjModal .zjbox{max-width:620px;max-height:none;height:100%;border-radius:0;border-width:0 1px;padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+.zgA{--zc:#2ee6c8}.zgB{--zc:#ff5c8a}.zgC{--zc:#ffd166}.zgD{--zc:#7cb8ff}
+.zjnav{display:flex;align-items:center;justify-content:center;gap:18px;margin:6px 0 10px}
+.zjnav b{font:900 19px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;color:#eafdff;min-width:120px;text-align:center}
+.zjnav button{width:40px;height:40px;border-radius:999px;border:1px solid rgba(46,230,200,.4);background:#07100f;color:#2ee6c8;font-size:22px;cursor:pointer}
+.zjnav button:disabled{opacity:.25}
+.zjpick{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;font:800 13px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;color:#8fa6a6}
+.zjpick button{width:42px;height:34px;border-radius:999px;border:1.5px solid var(--zc);background:transparent;color:var(--zc);font:900 15px ui-monospace,Menlo,monospace;cursor:pointer}
+.zjpick button.on{background:var(--zc);color:#041010}
+.zjcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.zjw{text-align:center;font:800 12px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;color:#8fa6a6;padding:2px 0}.zjw.we{color:#ff7f9f}
+.zjd{position:relative;min-height:58px;border-radius:10px;border:1px solid rgba(46,230,200,.16);background:#08110f;padding:4px 5px;display:flex;flex-direction:column}
+.zjd .zn{font:800 14px ui-monospace,Menlo,monospace;color:#dfeeee}
+.zjd.red .zn{color:#ff6b8b}
+.zjd .zh{font:800 9.5px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;color:#ff6b8b;line-height:1.1}
+.zjd .zl{margin-top:auto;align-self:flex-end;font:900 17px ui-monospace,Menlo,monospace;color:var(--zc)}
+.zjd.today{border:2px solid #2ee6c8;box-shadow:0 0 10px rgba(46,230,200,.35)}
+.zjd.mine{background:color-mix(in srgb,var(--zc) 18%,#08110f);border-color:var(--zc)}
+.zjd.dim{opacity:.38}
+.zjnote{text-align:center;margin:12px 0 4px;font:800 14px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;color:#eafdff}.zjnote b{color:var(--zc);margin-right:6px}
+.zjh{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 6px}
+.zjh span{font:800 12.5px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;color:#9fd0ff;border:1px solid rgba(124,184,255,.4);background:rgba(124,184,255,.08);border-radius:999px;padding:5px 11px}
+.zchip{display:inline-block;margin-left:8px;font:900 13px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;color:var(--zc);border:1.5px solid var(--zc);border-radius:999px;padding:3px 10px;cursor:pointer;vertical-align:middle}
+</style>
   <textarea id="report"></textarea>
 
 <script>
@@ -546,10 +577,35 @@ function statsHTML(){
   var tg='<div class=stog>'+MS.map(function(m){return '<button class="'+(STATMODE===m?"on":"")+'" onclick="setStat('+m+')">'+m+'月</button>'}).join("")+'<button class="'+(STATMODE==="avg"?"on":"")+'" onclick="setStat(\'avg\')">平均</button></div>';
   var note=(AV?MS[0]+'～'+MS[MS.length-1]+'月每人全部加總後除以排班月數＝每月平均次數；':'')+'1號＝1上＋1下，2號＝2＋外2；「差」＝與全組平均相差（紅多、綠少）。L＝L1～L4 次數（不算入合計），L2 以上會標「含L2×n」。點姓名看哪幾天排到。';
   return tg+'<div class=fnote>'+note+'</div>'+tbl(1,"一組")+tbl(2,"二組");}
+
+/* ===== 組假表（A→B→C→D 每天輪一組；2027/1/1＝B）===== */
+function zjOf(y,m,d){var n=Math.round((Date.UTC(y,m-1,d)-Date.UTC(2027,0,1))/864e5)+1;return "ABCD"[((n%4)+4)%4];}
+var ZJHOL={"2027-1-1":"元旦","2027-2-6":"初一","2027-2-7":"初二","2027-2-8":"初三","2027-2-9":"初四","2027-2-10":"初五","2027-2-26":"放假","2027-3-1":"放假","2027-4-5":"清明","2027-4-6":"放假","2027-4-30":"放假","2027-6-9":"端午","2027-9-15":"中秋","2027-9-28":"放假","2027-10-11":"放假","2027-10-25":"放假","2027-12-24":"放假","2026-12-25":"行憲"};
+var ZJH=[["H1、H2","2026-12-20","2027-1-16"],["H3、H4","2027-1-17","2027-2-13"],["H8","2027-2-14","2027-3-13"],["H9、H10","2027-3-14","2027-4-10"],["H11","2027-4-11","2027-5-8"],["H12","2027-6-6","2027-7-3"],["H13","2027-8-29","2027-9-25"],["H14、H15","2027-9-26","2027-10-23"],["H16","2027-10-24","2027-11-20"]];
+var ZJM=null,ZJG=(function(){try{return localStorage.getItem("zjg")||""}catch(e){return ""}})();
+function zjT(str){var p=str.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2]);}
+function openZJ(){if(!ZJM){var t=new Date();var y=t.getFullYear(),m=t.getMonth()+1;if(y<2026||(y===2026&&m<12)){y=2026;m=12;}if(y>2027){y=2027;m=12;}ZJM=[y,m];}renderZJ();document.getElementById("zjModal").style.display="flex";}
+function closeZJ(){document.getElementById("zjModal").style.display="none";}
+function zjNav(k){var y=ZJM[0],m=ZJM[1]+k;if(m<1){m=12;y--;}if(m>12){m=1;y++;}if(y<2026||(y===2026&&m<12)||y>2027)return;ZJM=[y,m];renderZJ();}
+function zjPick(g){ZJG=(ZJG===g?"":g);try{localStorage.setItem("zjg",ZJG)}catch(e){}renderZJ();}
+function renderZJ(){var y=ZJM[0],m=ZJM[1];var nd=new Date(y,m,0).getDate(),f=new Date(y,m-1,1).getDay();var t=new Date();
+  var h='<div class=zjnav><button onclick="zjNav(-1)" '+((y===2026&&m===12)?'disabled':'')+'>‹</button><b>'+y+' 年 '+m+' 月</b><button onclick="zjNav(1)" '+((y===2027&&m===12)?'disabled':'')+'>›</button></div>';
+  h+='<div class=zjpick><span>我的組</span>'+"ABCD".split("").map(function(g){return '<button class="zg'+g+(ZJG===g?' on':'')+'" onclick="zjPick(\''+g+'\')">'+g+'</button>'}).join("")+'</div>';
+  h+='<div class=zjcal>'+"日一二三四五六".split("").map(function(w,i){return '<div class="zjw'+(i===0||i===6?' we':'')+'">'+w+'</div>'}).join("");
+  for(var i=0;i<f;i++)h+='<div></div>';
+  var cnt=0;
+  for(var d=1;d<=nd;d++){var g=zjOf(y,m,d),wd=(f+d-1)%7,ho=ZJHOL[y+"-"+m+"-"+d];var td=(t.getFullYear()===y&&t.getMonth()+1===m&&t.getDate()===d);if(ZJG&&g===ZJG)cnt++;
+    h+='<div class="zjd zg'+g+((wd===0||wd===6||ho)?' red':'')+(td?' today':'')+(ZJG?(g===ZJG?' mine':' dim'):'')+'"><span class=zn>'+d+'</span>'+(ho?'<span class=zh>'+ho+'</span>':'')+'<span class="zl zg'+g+'">'+g+'</span></div>';}
+  h+='</div>';
+  if(ZJG)h+='<div class=zjnote><b class="zg'+ZJG+'">'+ZJG+' 組</b>本月組假 '+cnt+' 天</div>';
+  var ms=Date.UTC(y,m-1,1),me=Date.UTC(y,m-1,nd);var hs=ZJH.filter(function(x){return zjT(x[1])<=me&&zjT(x[2])>=ms}).map(function(x){var a=x[1].split("-"),b=x[2].split("-");return '<span>'+x[0]+'　'+a[1]+'/'+a[2]+'～'+b[1]+'/'+b[2]+'</span>'});
+  if(hs.length)h+='<div class=zjh>'+hs.join("")+'</div>';
+  h+='<div class=fnote>每天依 A→B→C→D 輪一組組假（2027/1/1＝B）。紅字＝週末與人事行政總處公告放假日；2027 年國補共三天（H5、H6、H7）。</div>';
+  document.getElementById("zjBody").innerHTML=h;}
 function sel(d,c){document.querySelectorAll(".d.active").forEach(e=>e.classList.remove("active"));c.classList.add("active");curD=d;
   document.getElementById("emptyArt").style.display="none";document.getElementById("panel").style.display="";
   const t=document.getElementById("title");t.className="head";
-  t.innerHTML=`<span class=big>${MONTH}月${d}日<small>週${wd(d)}</small></span>${HOLIDAYS[d]?`<span class=chip>${HOLIDAYS[d]}</span>`:""}`;
+  t.innerHTML=`<span class=big>${MONTH}月${d}日<small>週${wd(d)}</small></span>${HOLIDAYS[d]?`<span class=chip>${HOLIDAYS[d]}</span>`:""}<span class="zchip zg${zjOf(YEAR,MONTH,d)}" onclick="openZJ()">組假 ${zjOf(YEAR,MONTH,d)}</span>`;
   stockBar(d);
   renderCol(R1,CODES1,d,tmap(TRAIN1,d),document.getElementById("c1"),1);
   renderCol(R2,CODES2,d,tmap(TRAIN2,d),document.getElementById("c2"),2);}
