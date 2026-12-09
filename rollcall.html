@@ -255,11 +255,11 @@
   </div>
   <div class="hint">點名字＝已到，複製會一併帶入</div>
   <div class="clrwrap"><button class="clr allin" onclick="markAll()">全部到齊</button><button class="clr" onclick="clearDay()">清除本日勾選</button></div>
+  <div id="leadbox"></div>
   <div class="cols">
     <div class="grp g1"><div class="grph" style="color:var(--cT)"><span class="dot" style="background:var(--cT)"></span>一組</div><div id="c1"></div></div>
     <div class="grp g2"><div class="grph" style="color:var(--cB)"><span class="dot" style="background:var(--cB)"></span>二組</div><div id="c2"></div></div>
   </div>
-  <div id="leadbox"></div>
   </div>
   <div id="adminModal" class="modal" onclick="closeAdmin(event)"><div class="mbox" onclick="event.stopPropagation()">
     <div id="gate"><input id="pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button onclick="tryPw()">→</button></div>
@@ -438,7 +438,7 @@ function leadsOK(){try{return sessionStorage.getItem("adm")==="1"}catch(e){retur
 function leadUnlock(){var i=document.getElementById("ldpw");if(i&&i.value.trim().toLowerCase()==="user"){try{sessionStorage.setItem("adm","1")}catch(e){}leadBox();}else if(i){i.value="";}}
 function leadBox(){var el=document.getElementById("leadbox");if(!el)return;if(typeof curD==="undefined"||!curD){el.innerHTML="";return;}
  var head='<div class=ldh>🧑‍✈️ 二期入境晚班組長・'+MONTH+'/'+curD+'</div>';
- if(!leadsOK()){el.innerHTML='<div class=ldgate><input id=ldpw type=password autocomplete=off autocapitalize=off autocorrect=off spellcheck=false onkeydown="if(event.key===\'Enter\')leadUnlock()"><button onclick="leadUnlock()">→</button></div>';return;}
+ if(!leadsOK()){el.innerHTML='<div class=ldgate><input id=ldpw type=password placeholder="🔒" autocomplete=off autocapitalize=off autocorrect=off spellcheck=false onkeydown="if(event.key===\'Enter\')leadUnlock()"><button onclick="leadUnlock()">→</button></div>';return;}
  var c=leadCells();
  if(!c){el.innerHTML=head+'<div class=ldl><span class=clsn>'+(LEADST==="err"?'幹部班表連不上，稍後再點日期':(LEADS?'幹部班表還沒有 '+MONTH+' 月資料':'讀取幹部班表中…'))+'</span></div>';return;}
  var OFF=/本\s*\d|本休|國\s*\d|國補|國休|^國$|喪|補休|加補|特休|^A$|^休$|病|事/;
