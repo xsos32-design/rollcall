@@ -831,5 +831,8 @@ header h1 .ic{width:20px;height:20px;vertical-align:-3px}
 })();
 </script>
 <script src="https://xsos32-design.github.io/job/kv.js" defer></script>
+<!-- 12/11：一組／二組標題旁顯示今日上班人數（站位上有排到的人，含上課、跑班；休假與其他不算） -->
+<style>.grph .hc{float:right;font-size:14px;letter-spacing:.04em;font-weight:900;opacity:.95}.grph .hc b{font-size:20px;margin:0 2px}</style>
+<script>(function(){var _rc=renderCol;renderCol=function(R,CODES,d,tm,el,gnum){var r=_rc.apply(this,arguments);try{var g=group(R,CODES,d,tm,gnum),n=0;CODES.forEach(function(c){n+=(g.map[c]||[]).length;});var hd=el&&el.parentNode&&el.parentNode.querySelector('.grph');if(hd){var s=hd.querySelector('.hc');if(!s){s=document.createElement('span');s.className='hc';hd.appendChild(s);}s.innerHTML='上班<b>'+n+'</b>人';}}catch(e){}return r;};if(typeof curD!=='undefined'&&curD)try{rerender();}catch(e){}})();</script>
 </body>
 </html>
