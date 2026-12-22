@@ -831,5 +831,74 @@ header h1 .ic{width:20px;height:20px;vertical-align:-3px}
 <!-- 12/11：一組／二組標題旁顯示今日上班人數（站位上有排到的人，含上課、跑班；休假與其他不算） -->
 <style>.grph .hc{float:right;font-size:14px;letter-spacing:.04em;font-weight:900;opacity:.95}.grph .hc b{font-size:20px;margin:0 2px}</style>
 <script>(function(){var _rc=renderCol;renderCol=function(R,CODES,d,tm,el,gnum){var r=_rc.apply(this,arguments);try{var g=group(R,CODES,d,tm,gnum),n=0;CODES.forEach(function(c){n+=(g.map[c]||[]).length;});var hd=el&&el.parentNode&&el.parentNode.querySelector('.grph');if(hd){var s=hd.querySelector('.hc');if(!s){s=document.createElement('span');s.className='hc';hd.appendChild(s);}s.innerHTML='上班<b>'+n+'</b>人';}}catch(e){}return r;};if(typeof curD!=='undefined'&&curD)try{rerender();}catch(e){}})();</script>
+<!-- 12/22：操作更順——日期左右切換（‹ › 鈕、左右滑、鍵盤方向鍵）、今天／明天快捷、長按名字看他整個月 -->
+<style>
+.head.dn{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.dnb{flex:0 0 auto;width:40px;height:40px;border-radius:999px;border:1px solid rgba(46,230,200,.4);background:#07100f;color:#2ee6c8;font:900 20px/1 ui-monospace,Menlo,monospace;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.dnb:disabled{opacity:.2}
+.qdbar{display:flex;gap:8px;justify-content:center;margin:0 0 10px}
+.qdbar button{border:1px solid rgba(46,230,200,.45);background:#07100f;color:#2ee6c8;border-radius:999px;padding:7px 16px;font:800 13.5px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;cursor:pointer}
+.nm{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#pmModal .mbox{max-width:460px}
+.pmh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pmh b{font:900 18px "Microsoft JhengHei","微軟正黑體","Noto Sans TC",sans-serif;color:#eafdff}
+.pmh small{color:#8fa6a6;font-weight:700;margin-left:6px}
+.pmg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.pmg .w{text-align:center;font:800 11px "Microsoft JhengHei",sans-serif;color:#8fa6a6}
+.pmg .c{border:1px solid rgba(46,230,200,.18);border-radius:8px;padding:3px 2px;min-height:44px;text-align:center;background:#08110f;cursor:pointer}
+.pmg .c i{display:block;font:800 11px ui-monospace,Menlo,monospace;color:#8fa6a6;font-style:normal}
+.pmg .c b{display:block;font:900 12.5px ui-monospace,Menlo,monospace;color:#eafdff;margin-top:2px;word-break:keep-all}
+.pmg .c.off{background:#05070a;opacity:.55}.pmg .c.off b{color:#8fa6a6;font-weight:700}
+.pmg .c.st b{color:#2ee6c8}.pmg .c.cur{border:2px solid #ffd166}.pmg .c.td{box-shadow:0 0 0 2px rgba(46,230,200,.6) inset}
+.pmsum{margin-top:10px;font:700 13px "Microsoft JhengHei",sans-serif;color:#cfe;line-height:1.7}
+.pmtip{font:700 11.5px "Microsoft JhengHei",sans-serif;color:#6f8586;text-align:center;margin-top:4px}
+</style>
+<div id="pmModal" class="modal" onclick="if(event.target.id==='pmModal')this.style.display='none'"><div class="mbox" onclick="event.stopPropagation()"><div id="pmBody"></div><button class="mclose" onclick="document.getElementById('pmModal').style.display='none'">關閉</button></div></div>
+<script>(function(){
+ function cells(){return document.querySelectorAll('#dates .d');}
+ function go(d){if(d<1||d>NDAYS)return;var c=cells()[d-1];if(c)sel(d,c);}
+ window.goDay=go;
+ var _s=window.sel;window.sel=function(d,c){var y=scrollY;_s.apply(this,arguments);
+  var t=document.getElementById('title');if(!t)return;t.classList.add('dn');
+  var a=document.createElement('button');a.className='dnb';a.textContent='‹';a.setAttribute('aria-label','前一天');a.disabled=d<=1;a.onclick=function(e){e.stopPropagation();go(curD-1);};
+  var b=document.createElement('button');b.className='dnb';b.textContent='›';b.setAttribute('aria-label','後一天');b.disabled=d>=NDAYS;b.onclick=function(e){e.stopPropagation();go(curD+1);};
+  t.insertBefore(a,t.firstChild);t.appendChild(b);};
+ /* 左右滑換日 */
+ var sx=0,sy=0,st=0,pn=document.getElementById('panel');
+ if(pn){pn.addEventListener('touchstart',function(e){var p=e.touches[0];sx=p.clientX;sy=p.clientY;st=Date.now();},{passive:true});
+  pn.addEventListener('touchend',function(e){if(!curD)return;var p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;if(Date.now()-st<600&&Math.abs(dx)>70&&Math.abs(dy)<45)go(curD+(dx<0?1:-1));},{passive:true});}
+ document.addEventListener('keydown',function(e){if(!curD||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))return;if(e.key==='ArrowLeft')go(curD-1);if(e.key==='ArrowRight')go(curD+1);});
+ /* 今天／明天 快捷 */
+ var n=new Date(),tdy=(n.getFullYear()===YEAR&&n.getMonth()+1===MONTH)?n.getDate():null;
+ var de=document.getElementById('dates');
+ if(de&&tdy){var q=document.createElement('div');q.className='qdbar';
+  q.innerHTML='<button onclick="goDay('+tdy+')">今天 '+MONTH+'/'+tdy+'</button>'+(tdy<NDAYS?'<button onclick="goDay('+(tdy+1)+')">明天 '+MONTH+'/'+(tdy+1)+'</button>':'');
+  de.parentNode.insertBefore(q,de);}
+ /* 長按名字：看這個人整個月 */
+ function rowOf(name){var a=[[R1,1],[R2,2]];for(var i=0;i<2;i++){var R=a[i][0];for(var j=0;j<R.length;j++)if(R[j][1]===name)return {p:R[j],g:a[i][1]};}return null;}
+ function showP(name){var r=rowOf(name);if(!r)return;var days=r.p[2].split(',');var f="日一二三四五六".indexOf(WD[0]);
+  var h='<div class=pmh><div><b>'+name+'</b><small>'+(r.g===1?'一組':'二組')+'・'+r.p[0]+' 組・'+MONTH+' 月</small></div></div><div class=pmg>'+"日一二三四五六".split('').map(function(w){return '<div class=w>'+w+'</div>'}).join('');
+  for(var i=0;i<f;i++)h+='<div></div>';
+  var cnt={st:0,off:0,l9:0};
+  for(var d=1;d<=NDAYS;d++){var raw=(days[d-1]||'').trim();var pr=parse(raw,r.g);var b=pr.base;var off=/^(本|國|A$|事|病|喪|特|加補|補)/.test(b)||!raw;var l9=/^L9/.test(b);
+   if(off)cnt.off++;else if(l9)cnt.l9++;else cnt.st++;
+   h+='<div class="c'+(off?' off':' st')+(d===curD?' cur':'')+(d===tdy?' td':'')+'" onclick="document.getElementById(\'pmModal\').style.display=\'none\';goDay('+d+')"><i>'+d+'</i><b>'+(raw||'—').replace('上班','上')+'</b></div>';}
+  h+='</div><div class=pmsum>上班 '+cnt.st+' 天・L9 '+cnt.l9+' 天・休 '+cnt.off+' 天</div><div class=pmtip>點任一天直接跳到那天的點名</div>';
+  document.getElementById('pmBody').innerHTML=h;document.getElementById('pmModal').style.display='flex';}
+ window.showPerson=showP;
+ var tm=null,fired=false,ox=0,oy=0;
+ function down(e){var t=e.target.closest&&e.target.closest('.nm');if(!t)return;var p=e.touches?e.touches[0]:e;ox=p.clientX;oy=p.clientY;fired=false;clearTimeout(tm);
+  var nm=(t.firstChild&&t.firstChild.nodeType===3?t.firstChild.nodeValue:t.textContent).trim();
+  tm=setTimeout(function(){fired=true;if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}showP(nm);},480);}
+ function move(e){var p=e.touches?e.touches[0]:e;if(Math.abs(p.clientX-ox)>10||Math.abs(p.clientY-oy)>10)clearTimeout(tm);}
+ function up(){clearTimeout(tm);}
+ ['c1','c2'].forEach(function(id){var el=document.getElementById(id);if(!el)return;
+  el.addEventListener('touchstart',down,{passive:true});el.addEventListener('touchmove',move,{passive:true});el.addEventListener('touchend',up);
+  el.addEventListener('mousedown',down);el.addEventListener('mousemove',move);el.addEventListener('mouseup',up);
+  el.addEventListener('click',function(e){if(fired){e.stopPropagation();e.preventDefault();fired=false;}},true);
+  el.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.nm'))e.preventDefault();});});
+ /* 提示一次 */
+ var hint=document.querySelector('#panel .hint');if(hint)hint.textContent='點名字＝已到・長按名字＝看他整個月・左右滑換日';
+})();</script>
 </body>
 </html>
