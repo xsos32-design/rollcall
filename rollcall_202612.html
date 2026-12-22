@@ -903,5 +903,80 @@ header h1 .ic{width:20px;height:20px;vertical-align:-3px}
  /* 提示一次 */
  var hint=document.querySelector('#panel .hint');if(hint)hint.textContent='點名字＝已到・長按名字＝看他整個月・左右滑換日';
 })();</script>
+<!-- 12/22-2：月曆每格顯示兩組上班人數＋缺站紅點、找人、底部浮動換日列、個人月表可複製 -->
+<style>
+.d{position:relative}
+.d .hcnt{display:flex;gap:3px;justify-content:center;margin-top:3px;font:800 9.5px/1 ui-monospace,Menlo,monospace;letter-spacing:-.02em}
+.d .hcnt b{font-weight:900}.d .hcnt .h1{color:#2ee6c8}.d .hcnt .h2{color:#ff5c8a}.d .hcnt i{color:#4a5a5c;font-style:normal}
+.d .miss{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 6px #ff3b5c}
+.calleg{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:-6px 0 12px;font:700 11px "Microsoft JhengHei","微軟正黑體",sans-serif;color:#7d8a90}
+.calleg span{display:inline-flex;align-items:center;gap:4px}.calleg .s1{color:#2ee6c8}.calleg .s2{color:#ff5c8a}
+.calleg .dot{width:7px;height:7px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 6px #ff3b5c;display:inline-block}
+#fsBtn{width:40px;height:40px;border-radius:999px;border:1px solid rgba(46,230,200,.4);background:#07100f;color:#2ee6c8;font-size:17px;cursor:pointer;padding:0;margin-left:8px;vertical-align:middle}
+#fsModal .mbox{max-width:460px}
+#fsIn{width:100%;box-sizing:border-box;background:#05070a;border:1.5px solid rgba(46,230,200,.55);border-radius:12px;color:#eafdff;padding:11px 14px;font:800 16px "Microsoft JhengHei","微軟正黑體",sans-serif;outline:none}
+.fstab{display:flex;gap:6px;margin:10px 0 8px}.fstab button{flex:1;border:1px solid rgba(46,230,200,.35);background:transparent;color:#8fd;border-radius:999px;padding:6px 0;font:800 13px "Microsoft JhengHei",sans-serif;cursor:pointer}
+.fstab button.on{background:#2ee6c8;color:#032;border-color:#2ee6c8}
+.fsr{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid rgba(46,230,200,.12);cursor:pointer}
+.fsr .g{font:900 11px "Microsoft JhengHei",sans-serif;border-radius:6px;padding:2px 7px}.fsr .g1{background:rgba(46,230,200,.15);color:#2ee6c8}.fsr .g2{background:rgba(255,92,138,.15);color:#ff7fa3}
+.fsr b{font:900 15.5px "Microsoft JhengHei",sans-serif;color:#eafdff}.fsr small{margin-left:auto;font:800 12px ui-monospace,Menlo,monospace;color:#8fa6a6}
+.fsr small.st{color:#2ee6c8}.fsnone{color:#7d8a90;text-align:center;padding:16px 0;font:700 13px "Microsoft JhengHei",sans-serif}
+#dock{position:fixed;left:50%;transform:translate(-50%,140%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:rgba(6,15,14,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(46,230,200,.4);box-shadow:0 8px 28px rgba(0,0,0,.55),0 0 18px rgba(46,230,200,.18);transition:transform .22s ease}
+#dock.on{transform:translate(-50%,0)}
+#dock button{border:0;background:transparent;color:#2ee6c8;font:900 18px ui-monospace,Menlo,monospace;width:40px;height:38px;border-radius:999px;cursor:pointer}
+#dock button:disabled{opacity:.25}
+#dock .dt{font:900 15px "Microsoft JhengHei","微軟正黑體",sans-serif;color:#eafdff;min-width:96px;text-align:center}
+#dock .dt small{font-size:11.5px;color:#8fa6a6;margin-left:4px}
+#dock .cal{font-size:15px;color:#ffd166;border-left:1px solid rgba(46,230,200,.25);border-radius:0 999px 999px 0;width:46px}
+.pmcp{margin-top:10px;width:100%;border:1px solid rgba(255,209,102,.5);background:rgba(255,209,102,.08);color:#ffd166;border-radius:12px;padding:10px;font:800 14px "Microsoft JhengHei",sans-serif;cursor:pointer}
+</style>
+<div id="fsModal" class="modal" onclick="if(event.target.id==='fsModal')this.style.display='none'"><div class="mbox" onclick="event.stopPropagation()">
+ <div class="statt" style="color:#2ee6c8;margin-bottom:8px">找人</div>
+ <input id="fsIn" type="search" placeholder="打名字（一個字也可以）" autocomplete="off" autocorrect="off" spellcheck="false">
+ <div class="fstab"><button data-g="0" class="on">全部</button><button data-g="1">一組</button><button data-g="2">二組</button></div>
+ <div id="fsRes"></div><button class="mclose" onclick="document.getElementById('fsModal').style.display='none'">關閉</button></div></div>
+<div id="dock" aria-hidden="true"><button id="dkP" aria-label="前一天">‹</button><div class="dt" id="dkT"></div><button id="dkN" aria-label="後一天">›</button><button class="cal" id="dkC" aria-label="回月曆">📅</button></div>
+<script>(function(){
+ function cnt(R,C,g,d){var gr=group(R,C,d,tmap(g===1?TRAIN1:TRAIN2,d),g),n=0,pre=!!(gr.map["上班"]&&gr.map["上班"].length);C.forEach(function(c){n+=(gr.map[c]||[]).length});
+  var CORE={1:["B1上","B1下","B2","外B2","B3","B$","44","L1"],2:["T1上","T1下","T2","外T2","T3","T$","45上","45下","L1"]}[g]||[];
+  var miss=pre?[]:CORE.filter(function(c){return C.indexOf(c)>=0&&!(gr.map[c]&&gr.map[c].length)});return {n:n,miss:miss};}
+ var cs=document.querySelectorAll('#dates .d'),anyMiss=false;
+ for(var d=1;d<=NDAYS;d++){var c=cs[d-1];if(!c)continue;try{var a=cnt(R1,CODES1,1,d),b=cnt(R2,CODES2,2,d);
+  var s=document.createElement('span');s.className='hcnt';s.innerHTML='<b class=h1>'+a.n+'</b><i>·</i><b class=h2>'+b.n+'</b>';
+  var num=c.querySelector('.num');if(num&&num.nextSibling)c.insertBefore(s,num.nextSibling);else c.appendChild(s);
+  if(a.miss.length||b.miss.length){anyMiss=true;var m=document.createElement('span');m.className='miss';c.appendChild(m);c.title='缺：'+a.miss.concat(b.miss).join('、');}}catch(e){}}
+ var de=document.getElementById('dates');
+ if(de){var lg=document.createElement('div');lg.className='calleg';lg.innerHTML='<span>格內人數：<b class=s1>一組</b>·<b class=s2>二組</b></span>'+(anyMiss?'<span><i class=dot></i>有站位沒人</span>':'');de.parentNode.insertBefore(lg,de.nextSibling);}
+ /* 找人 */
+ var FG=0;function all(){var o=[];[[R1,1],[R2,2]].forEach(function(a){a[0].forEach(function(p){o.push({n:p[1],z:p[0],g:a[1],days:p[2].split(',')})})});return o;}
+ var n0=new Date(),td=(n0.getFullYear()===YEAR&&n0.getMonth()+1===MONTH)?n0.getDate():null;
+ function codeOn(p,d){var raw=(p.days[d-1]||'').trim();return raw||'—';}
+ function rend(){var q=(document.getElementById('fsIn').value||'').trim();var L=all().filter(function(p){return (!FG||p.g===FG)&&(!q||p.n.indexOf(q)>=0||p.z===q.toUpperCase())});
+  var ref=curD||td||1;
+  document.getElementById('fsRes').innerHTML=L.length?L.map(function(p){var c=codeOn(p,ref);var off=/^(本|國|A$|事|病|喪|特|加補)/.test(c);
+   return '<div class=fsr data-n="'+p.n+'"><span class="g g'+p.g+'">'+(p.g===1?'一組':'二組')+'・'+p.z+'</span><b>'+p.n+'</b><small class="'+(off?'':'st')+'">'+MONTH+'/'+ref+' '+c+'</small></div>'}).join(''):'<div class=fsnone>找不到這個名字</div>';}
+ window.openFind=function(){var m=document.getElementById('fsModal');m.style.display='flex';rend();setTimeout(function(){document.getElementById('fsIn').focus()},60);};
+ document.getElementById('fsIn').addEventListener('input',rend);
+ document.querySelectorAll('.fstab button').forEach(function(b){b.onclick=function(){FG=+b.dataset.g;document.querySelectorAll('.fstab button').forEach(function(x){x.classList.toggle('on',x===b)});rend();}});
+ document.getElementById('fsRes').addEventListener('click',function(e){var r=e.target.closest('.fsr');if(!r)return;document.getElementById('fsModal').style.display='none';if(window.showPerson)showPerson(r.dataset.n);});
+ var sel0=document.getElementById('mySel');var host=sel0&&sel0.parentNode;
+ var fb=document.createElement('button');fb.id='fsBtn';fb.textContent='🔍';fb.setAttribute('aria-label','找人');fb.onclick=openFind;
+ if(host)host.appendChild(fb);else if(de)de.parentNode.insertBefore(fb,de);
+ /* 個人月表：加「複製整月」 */
+ var _sp=window.showPerson;if(_sp)window.showPerson=function(name){_sp(name);var body=document.getElementById('pmBody');if(!body)return;
+  var p=all().filter(function(x){return x.n===name})[0];if(!p)return;var btn=document.createElement('button');btn.className='pmcp';btn.textContent='複製 '+name+' 整月班表';
+  btn.onclick=function(){var t=[name+' '+YM+'班表'];for(var d=1;d<=NDAYS;d++)t.push(MONTH+'/'+d+'（'+wd(d)+'）'+codeOn(p,d));var s=t.join('\n');
+   try{navigator.clipboard.writeText(s)}catch(e){}var ta=document.getElementById('report');if(ta){ta.value=s;ta.style.left='0';ta.select();try{document.execCommand('copy')}catch(e){}ta.blur();ta.style.left='-9999px';}
+   btn.textContent='已複製 ✓';setTimeout(function(){btn.textContent='複製 '+name+' 整月班表'},1500);};body.appendChild(btn);};
+ /* 底部浮動換日列：日期標題捲出畫面後出現 */
+ var dock=document.getElementById('dock'),tt=document.getElementById('title');
+ function upd(){if(!curD)return;document.getElementById('dkT').innerHTML=MONTH+'/'+curD+'<small>週'+wd(curD)+'</small>';document.getElementById('dkP').disabled=curD<=1;document.getElementById('dkN').disabled=curD>=NDAYS;}
+ document.getElementById('dkP').onclick=function(){if(curD>1)goDay(curD-1);};document.getElementById('dkN').onclick=function(){if(curD<NDAYS)goDay(curD+1);};
+ document.getElementById('dkC').onclick=function(){var x=document.getElementById('dates');if(x)x.scrollIntoView({behavior:'smooth',block:'center'});};
+ var _s=window.sel;window.sel=function(){_s.apply(this,arguments);upd();chk();};
+ function chk(){if(!curD||!tt){dock.classList.remove('on');return;}var r=tt.getBoundingClientRect();var pn=document.getElementById('panel');var pr=pn?pn.getBoundingClientRect():null;
+  var show=r.bottom<0&&pr&&pr.bottom>120;dock.classList.toggle('on',!!show);dock.setAttribute('aria-hidden',show?'false':'true');}
+ window.addEventListener('scroll',chk,{passive:true});window.addEventListener('resize',chk);
+})();</script>
 </body>
 </html>
