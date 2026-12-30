@@ -1,5 +1,5 @@
 /* 屆期提醒（資料：營三部 SA 屆期表）；只顯示在畫面、不進點名回報
-   條碼申請規則：到期前 3／2／1 個月各申請一次，進入前一週就要申請。下架：剩 30 天（Godiva、Lindt、總效期 7 個月內剩 15 天） */
+   條碼申請規則：到期前 3／2／1 個月各申請一次，進入前一週就要申請；Godiva、Lindt 只申請 1 個月那次。下架：剩 30 天（Godiva、Lindt、總效期 7 個月內剩 15 天） */
 (function(){
 var API="https://script.google.com/macros/s/AKfycbxwsx9JJLaUBCJdC2WS5k9eKBrx1b5OHH1FhyA9XReiPYkMi2cek3Pvxswy2selR46l/exec?k=sa-exp-2026",SITE="https://xsos32-design.github.io/expiry/";
 var LOGS=[],PAN=null,MSG="",PH={},PV=null,LOTS=null,ST="loading",OPEN={},COPY="";
@@ -13,7 +13,9 @@ function fx(l){return l.mo?l.exp.slice(0,7).replace("-","/"):l.exp.replace(/-/g,
 function key(l){return l.code||l.name;}
 function pkey(l){return l.cat+"_"+(l.code||Array.from(l.name).reduce(function(h,c){return (h*31+c.charCodeAt(0))>>>0},7).toString(36));}
 function img(l){var P=window.PIMG||{};return PH[pkey(l)]||(l.code&&P[l.code])||P[pkey(l)]||"";}
-function pullD(l){if(l.cat!=="07")return null;var s=/godiva|lindt|lindor|nuxor|瑞士蓮/i.test((l.brand||"")+l.name)||l.sl==="7"||(l.sl!=="8"&&LOTS.some(function(x){return x.sl==="7"&&key(x)===key(l)}));return addD(pd(l.exp),s?-15:-30);}
+function g07(l){return l.cat==="07"&&/godiva|lindt|lindor|nuxor|瑞士蓮/i.test((l.brand||"")+l.name);}
+function mk(l){return g07(l)?1:3;}
+function pullD(l){if(l.cat!=="07")return null;var s=g07(l)||l.sl==="7"||(l.sl!=="8"&&LOTS.some(function(x){return x.sl==="7"&&key(x)===key(l)}));return addD(pd(l.exp),s?-15:-30);}
 /* 負責人：讀 staff.js（同事名單和管貨分配只放那一份） */
 var TEAM=(window.STAFF||{}).duty||[],WHO="";
 try{WHO=localStorage.getItem("rc_exp_who")||"";TEAM=JSON.parse(localStorage.getItem("rc_exp_team")||"null")||TEAM}catch(e){}
@@ -26,9 +28,9 @@ function team(){var e=document.createElement("script");e.src="/rollcall/staff.js
 function picker(){var h='<label class="xw"><span>負責人</span><select aria-label="選負責人"><option value="">全部人</option>';[1,2].forEach(function(g){h+='<optgroup label="'+(g===1?"一組":"二組")+'">';TEAM.forEach(function(t){if(t[0]===g){var v=t[0]+"|"+t[1];h+='<option value="'+esc(v)+'"'+(v===WHO?" selected":"")+'>'+esc(t[1])+'（'+esc(t[2])+'）</option>';}});h+='</optgroup>';});
  return h+'<option value="none"'+(WHO==="none"?" selected":"")+'>還沒分配負責人的品牌</option></select></label>';}
 /* 和屆期表 applyNow 同一套算法，只是把「今天」換成點選的那天 */
-function apply(l,base){if(pd(l.exp)<=base)return null;for(var k=1;k<=3;k++){var e=addM(pd(l.exp),-k);if(base>=addD(e,-7))return (l.apply&&l.apply[k])?null:{k:k,by:e,late:base>=e};}return null;}
+function apply(l,base){if(pd(l.exp)<=base)return null;for(var k=1;k<=mk(l);k++){var e=addM(pd(l.exp),-k);if(base>=addD(e,-7))return (l.apply&&l.apply[k])?null:{k:k,by:e,late:base>=e};}return null;}
 /* 已經申請過的：目前這一輪（最近的 k 個月）有紀錄就列出來 */
-function doneK(l,base){if(pd(l.exp)<=base)return 0;for(var k=1;k<=3;k++)if(base>=addD(addM(pd(l.exp),-k),-7))return l.apply&&l.apply[k]?k:0;return 0;}
+function doneK(l,base){if(pd(l.exp)<=base)return 0;for(var k=1;k<=mk(l);k++)if(base>=addD(addM(pd(l.exp),-k),-7))return l.apply&&l.apply[k]?k:0;return 0;}
 function hist(l){return [3,2,1].filter(function(k){return l.apply&&l.apply[k]}).map(function(k){var a=l.apply[k];return '✓ '+k+' 個月條碼 '+md(new Date(a.at))+' 申請'+(a.by?'（'+esc(a.by)+'）':'')}).join('<br>');}
 function nextT(l,k){for(var j=k-1;j>=1;j--)if(!(l.apply&&l.apply[j]))return '下次 '+md(addD(addM(pd(l.exp),-j),-7))+' 起申請 '+j+' 個月條碼';return '條碼都申請完了';}
 function calc(base){var o={now:[],late:[],pull:[],done:[],rest:[]};(LOTS||[]).forEach(function(l){if(!(l.qty>0)||l.pulled||!l.exp||!mine(l))return;
