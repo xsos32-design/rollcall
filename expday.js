@@ -1,5 +1,5 @@
 /* 屆期提醒（資料：營三部 SA 屆期表）；只顯示在畫面、不進點名回報
-   條碼申請規則：到期前 3／2／1 個月各申請一次，進入前一週就要申請。下架：剩 30 天（Godiva、總效期 7 個月內剩 15 天） */
+   條碼申請規則：到期前 3／2／1 個月各申請一次，進入前一週就要申請。下架：剩 30 天（Godiva、Lindt、總效期 7 個月內剩 15 天） */
 (function(){
 var API="https://script.google.com/macros/s/AKfycbxwsx9JJLaUBCJdC2WS5k9eKBrx1b5OHH1FhyA9XReiPYkMi2cek3Pvxswy2selR46l/exec?k=sa-exp-2026",SITE="https://xsos32-design.github.io/expiry/";
 var LOGS=[],PAN=null,MSG="",PH={},PV=null,LOTS=null,ST="loading",OPEN={},COPY="";
@@ -13,7 +13,7 @@ function fx(l){return l.mo?l.exp.slice(0,7).replace("-","/"):l.exp.replace(/-/g,
 function key(l){return l.code||l.name;}
 function pkey(l){return l.cat+"_"+(l.code||Array.from(l.name).reduce(function(h,c){return (h*31+c.charCodeAt(0))>>>0},7).toString(36));}
 function img(l){var P=window.PIMG||{};return PH[pkey(l)]||(l.code&&P[l.code])||P[pkey(l)]||"";}
-function pullD(l){if(l.cat!=="07")return null;var s=/godiva/i.test((l.brand||"")+l.name)||l.sl==="7"||(l.sl!=="8"&&LOTS.some(function(x){return x.sl==="7"&&key(x)===key(l)}));return addD(pd(l.exp),s?-15:-30);}
+function pullD(l){if(l.cat!=="07")return null;var s=/godiva|lindt|lindor|nuxor|瑞士蓮/i.test((l.brand||"")+l.name)||l.sl==="7"||(l.sl!=="8"&&LOTS.some(function(x){return x.sl==="7"&&key(x)===key(l)}));return addD(pd(l.exp),s?-15:-30);}
 /* 負責人：讀 staff.js（同事名單和管貨分配只放那一份） */
 var TEAM=(window.STAFF||{}).duty||[],WHO="";
 try{WHO=localStorage.getItem("rc_exp_who")||"";TEAM=JSON.parse(localStorage.getItem("rc_exp_team")||"null")||TEAM}catch(e){}
