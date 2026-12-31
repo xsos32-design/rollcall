@@ -21,7 +21,7 @@ var TEAM=(window.STAFF||{}).duty||[],WHO="";
 try{WHO=localStorage.getItem("rc_exp_who")||"";TEAM=JSON.parse(localStorage.getItem("rc_exp_team")||"null")||TEAM}catch(e){}
 function nb(s){return String(s||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g,"");}
 function brand(l){if(l.cat==="08")return "08 菸類";if(l.brand)return l.brand;var n=l.name;return /kit ?kat/i.test(n)?"Nestle":/kinder|nutella|hanuta|健達/i.test(n)?"Ferrero":/lind(t|or)/i.test(n)?"LINDT":/[rp]ifai/i.test(n)?"Himan":/godiva/i.test(n)?"Godiva":"";}
-function has(t,l){var b=nb(brand(l));return !!b&&t[2].split("、").some(function(x){return nb(x)===b});}
+function has(t,l){if(window.STAFF&&STAFF.hit)return STAFF.hit(t,l);var b=nb(brand(l));return !!b&&t[2].split("、").some(function(x){return nb(x)===b});}
 function wt(){return TEAM.find(function(t){return t[0]+"|"+t[1]===WHO});}
 function mine(l){if(!WHO)return true;if(WHO==="none")return !TEAM.some(function(t){return has(t,l)});var t=wt();return t?has(t,l):true;}
 function team(){var e=document.createElement("script");e.src="/rollcall/staff.js?t="+Math.floor(Date.now()/6e5);e.onload=function(){var T=(window.STAFF||{}).duty;if(T&&T.length){TEAM=T;try{localStorage.setItem("rc_exp_team",JSON.stringify(T))}catch(x){}draw();}};document.head.appendChild(e);}

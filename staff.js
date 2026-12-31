@@ -35,8 +35,15 @@ window.STAFF={
  S.team=[];[1,2].forEach(function(g){S.brands.forEach(function(b){S.team.push({g:g,names:L(g===1?b.one:b.two),label:b.label,brands:b.brands,k:b.k});});});
  S.etc={1:[],2:[]};S.other.forEach(function(o){S.etc[1].push([o.label,o.one]);S.etc[2].push([o.label,o.two]);});
  /* 給屆期提醒用：[組別, 名字, 負責] */
- S.duty=[];S.team.forEach(function(t){t.names.forEach(function(n){S.duty.push([t.g,n,t.label]);});});
+ S.duty=[];S.team.forEach(function(t){t.names.forEach(function(n){S.duty.push([t.g,n,t.label,t.brands]);});});
  [1,2].forEach(function(g){S.etc[g].forEach(function(x){if(/^08/.test(x[0]))x[1].split("、").forEach(function(n){S.duty.push([g,n,"08 菸類"]);});});});
+ /* 屆期表的一批貨歸誰管：點名的屆期提醒和今晚共用這一段。
+    先看品牌欄；沒填品牌就用品名猜。負責的品牌＝label 和 brands 兩邊都算（例：Mondelez 底下有 OREO、Milka、Cadbury）。 */
+ function nb(s){return String(s||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g,"");}
+ S.brandOf=function(l){if(l.cat==="08")return "08 菸類";if(l.brand)return l.brand;var n=l.name;return /kit ?kat/i.test(n)?"Nestle":/kinder|nutella|hanuta|健達/i.test(n)?"Ferrero":/lind(t|or)/i.test(n)?"LINDT":/[rp]ifai/i.test(n)?"Himan":/godiva/i.test(n)?"Godiva":"";};
+ S.hit=function(t,l){var b=nb(S.brandOf(l));return !!b&&String(t[2]).split("、").concat(t[3]||[]).some(function(x){return nb(x)===b;});};
+ /* 某個人負責的品牌（沒分到就是空的） */
+ S.dutyOf=function(n){return S.duty.filter(function(d){return d[1]===n});};
  /* 有分到工作的人，拿來和班表對 */
  S.has=function(n){return S.duty.some(function(d){return d[1]===n})||S.other.some(function(o){return (o.one+"、"+o.two).split("、").indexOf(n)>=0});};
 })(window.STAFF);
